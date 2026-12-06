@@ -6,12 +6,12 @@ const gen = rough.generator();
 
 type PathInfo = { d: string; stroke: string; strokeWidth: number; fill: string };
 
-function usePaths(draw: () => { sets: any[]; options: Options }): PathInfo[] {
+function usePaths(draw: () => { sets: any[]; options: Options }, key: string): PathInfo[] {
   return useMemo(() => {
     const drawable = draw();
     return gen.toPaths(drawable as any) as unknown as PathInfo[];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [key]);
 }
 
 const Svg: React.FC<{
@@ -73,7 +73,8 @@ export const RoughRect: React.FC<{
       fill,
       fillStyle: "solid",
       ...(radius ? { strokeLineDash: undefined } : {}),
-    })
+    }),
+    [x, y, w, h, seed, stroke, strokeWidth, fill, roughness].join("|")
   );
   return (
     <div style={{ position: "absolute", left: x - 3, top: y - 3, width: w + 6, height: h + 6, opacity, borderRadius: radius, overflow: radius ? "hidden" : "visible" }}>
@@ -100,7 +101,8 @@ export const RoughLine: React.FC<{
   const w = Math.abs(x2 - x1) + pad * 2;
   const h = Math.abs(y2 - y1) + pad * 2;
   const paths = usePaths(() =>
-    gen.line(x1 - minX, y1 - minY, x2 - minX, y2 - minY, { seed, roughness, bowing: 1.2, stroke, strokeWidth })
+    gen.line(x1 - minX, y1 - minY, x2 - minX, y2 - minY, { seed, roughness, bowing: 1.2, stroke, strokeWidth }),
+    [x1, y1, x2, y2, seed, stroke, strokeWidth, roughness].join("|")
   );
   return <Svg x={minX} y={minY} w={w} h={h} paths={paths} opacity={opacity} />;
 };
@@ -120,7 +122,8 @@ export const RoughEllipse: React.FC<{
 }> = ({ cx, cy, w, h, seed, stroke = "#2B2B2B", strokeWidth = 2, fill, roughness = 1, opacity }) => {
   const pad = 4;
   const paths = usePaths(() =>
-    gen.ellipse(pad + w / 2, pad + h / 2, w, h, { seed, roughness, bowing: 1.2, stroke, strokeWidth, fill, fillStyle: "solid" })
+    gen.ellipse(pad + w / 2, pad + h / 2, w, h, { seed, roughness, bowing: 1.2, stroke, strokeWidth, fill, fillStyle: "solid" }),
+    [cx, cy, w, h, seed, stroke, strokeWidth, fill, roughness].join("|")
   );
   return <Svg x={cx - w / 2 - pad} y={cy - h / 2 - pad} w={w + pad * 2} h={h + pad * 2} paths={paths} opacity={opacity} />;
 };

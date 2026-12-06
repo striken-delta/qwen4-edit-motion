@@ -110,7 +110,7 @@ export const QwenEdit: React.FC = () => {
           {f >= 330 && f < 362 ? <Stamp x={760} y={200} text="已修正" color="#3FA36B" scale={pop(330)} /> : null}
 
           {/* saturation pull arrow + big text */}
-          {f >= 400 && f < 520 ? (
+          {f >= 402 && f < 520 ? (
             <RoughArrow x1={robotX + 70} y1={robotY + 20} x2={1244} y2={234} seed={140} progress={iv(f, 400, 470, 0, 1)} />
           ) : null}
           {f >= 430 && f < 520 ? (
