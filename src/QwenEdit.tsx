@@ -38,14 +38,17 @@ export const QwenEdit: React.FC = () => {
   /* ---- timeline ---- */
   const clips = f < 70 ? 0 : f < 160 ? 1 : f < 270 ? 2 : f < 390 ? 3 : f < 520 ? 4 : f < 580 ? 5 : 6;
   const keys = f < 520 ? 0 : Math.round(iv(f, 520, 600, 0, 24));
-  const playhead =
-    f < 70 ? 0 :
-    f < 150 ? iv(f, 70, 150, 0.02, 0.15) :
-    f < 260 ? iv(f, 150, 260, 0.15, 0.3) :
-    f < 380 ? iv(f, 260, 380, 0.3, 0.45) :
-    f < 520 ? iv(f, 380, 520, 0.45, 0.6) :
-    f < 640 ? iv(f, 520, 640, 0.6, 0.8) :
-    iv(f, 640, 760, 0.8, 1);
+  // playhead stays at the right edge of already-placed clips; eases forward one clip-width each time a clip lands
+  const ADDS = [70, 160, 270, 390, 520, 580];
+  const tOf = (n: number) => (n <= 0 ? 0 : (92 * n - 4) / 1128);
+  let placed = 0;
+  for (const a of ADDS) if (f >= a) placed++;
+  let playhead = tOf(placed);
+  if (placed > 0) {
+    const start = ADDS[placed - 1];
+    if (f < start + 12) playhead = iv(f, start, start + 12, tOf(placed - 1), tOf(placed));
+  }
+  if (f >= 640) playhead = iv(f, 640, 760, tOf(6), 1);
 
   /* ---- robot path (editor beats) ---- */
   const robotX =
